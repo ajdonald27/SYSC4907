@@ -42,7 +42,7 @@ the boxes are under 16 pixels on their long side once the frame is scaled to 640
 | A | Repeat YOLO11n and YOLO26n at 50 epochs with three seeds | 6 | not run |
 | B | 100 against 200 epochs for 11n, 26n and 26m at 640 | 6 | complete |
 | C | Both families, three sizes, three input sizes, 100 epochs | 18 (3 shared with B) | complete |
-| D | Two more seeds for the leading candidates | 6 | 5 of 6 done when written |
+| D | Two more seeds for the leading candidates | 6 | complete |
 
 ### Terms used below
 
@@ -130,7 +130,7 @@ Stage D, 100 epochs, seeds 42, 43 and 44.
 |-------|-------|--------------|----------|-------------------------|
 | YOLO26s | 960 | 67.2, 67.0, 67.2 | 67.1 | 92.2 % |
 | YOLO26n | 1280 | 67.0, 67.1, 67.7 | 67.3 | 92.5 % |
-| YOLO26s | 1280 | 69.0, 69.0, pending | 69.0 so far | 93.1 % so far |
+| YOLO26s | 1280 | 69.0, 69.0, 68.8 | 68.9 | 93.2 % |
 
 The same setup can differ by up to 0.7 points between seeds. Treat a gap under
 about 1 point between two single runs as undecided. YOLO26s at 960 and YOLO26n
@@ -145,12 +145,17 @@ mode). The full-pipeline column is an **estimate**: it adds the 5 ms per frame
 that camera, drawing and encoding cost at input size 640.
 The mAP column uses the mean over seeds where stage D has run.
 
+**The estimates were too high.** Early trials with the drone models on the Jetson,
+not yet written up, gave close to 30 fps for YOLO26n at 1280, and an average of
+29.4 fps with dropped frames for YOLO26s at 960. Use measured figures once they
+are recorded.
+
 | Model | Input | mAP | Detector only, measured | Full pipeline, estimated |
 |-------|-------|-----|-------------------------|--------------------------|
 | YOLO26n | 960 | 65.5 | 47.5 fps | about 38 fps |
 | YOLO26n | 1280 | 67.3 | 45.6 fps | about 37 fps |
 | YOLO26s | 960 | 67.1 | 40.8 fps | about 34 fps |
-| YOLO26s | 1280 | 69.0 | 30.2 fps | about 26 fps |
+| YOLO26s | 1280 | 68.9 | 30.2 fps | about 26 fps |
 | YOLO26m | 960 | 67.7 | 26.9 fps | below 30 fps |
 | YOLO26m | 1280 | 69.3 | 16.3 fps | below 30 fps |
 
@@ -161,11 +166,11 @@ YOLO11 has not been timed on the Jetson.
 Try **YOLO26n at input size 1280** and **YOLO26s at input size 960** on the
 Jetson, and keep **YOLO26n at 960** as the fallback.
 
-- The first two are tied on accuracy and are the most accurate models expected to
-  hold 30 fps.
-- YOLO26n at 1280 should leave a little more time per frame for radar and fusion
-  work.
-- YOLO26s at 1280 is about 2 points better but is not expected to hold 30 fps.
+- The first two are tied on accuracy and were the most accurate models expected
+  to hold 30 fps.
+- In early Jetson trials YOLO26n at 1280 kept up better than YOLO26s at 960, but
+  with little or no time to spare for radar and fusion work.
+- YOLO26s at 1280 is 1.6 to 1.8 points better but is not expected to hold 30 fps.
 
 This is a choice of what to measure next, not a final choice. The weights are
 listed in [yolo/models/README.md](../../yolo/models/README.md). Their confidence
@@ -177,8 +182,8 @@ model.
 | Open question | Why it matters | What is needed |
 |---------------|----------------|----------------|
 | Accuracy with our camera, room and drone | DUT ranks the models but does not predict performance on our scene | Recorded and labelled footage, including scenes with no drone |
-| False alarms on people and other non-drones indoors | The project must tell a drone from other objects | The same footage |
-| Full-pipeline speed at 960 and 1280 | The recommendation depends on an estimate | Runs of 30 minutes or more on the Jetson |
+| False alarms on people and other non-drones indoors | Early Jetson trials showed many false detections. Almost every DUT validation image contains a drone, so the false-alarm figures here say little about empty rooms | Raw footage of drone-free scenes, used for testing and as training background images |
+| Full-pipeline speed at 960 and 1280 | Only early trials exist, and they fell short of the estimates | Recorded runs of 30 minutes or more on the Jetson |
 | Speed in `MAXN_SUPER` power mode | It might bring YOLO26s at 1280 within reach | Repeat the speed runs |
 | Accuracy of the TensorRT engines | Conversion could change the scores | Evaluate each engine on the validation images |
 | Performance on DUT test images | Validation was used to choose, so its scores are slightly optimistic | One test run of the final model |
