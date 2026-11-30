@@ -1,0 +1,14 @@
+{
+  "weights": "models/yolo26s_960.engine",
+  "resolved_path": "models/yolo26s_960.engine",
+  "sha256": "26be61fe29dc44f4dcf64b25dc7bc82f369407ad948a93495272a374cbaba63f",
+  "task": "detect",
+  "num_classes": 1,
+  "class_names": [
+    "UAV"
+  ],
+  "device": "0",
+  "imgsz": 960,
+  "conf": 0.7,
+  "half": false
+}
