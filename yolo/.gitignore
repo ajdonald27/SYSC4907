@@ -10,3 +10,6 @@ runs/
 # run media stays local; force-add only what a document cites
 experiments/**/*.jpg
 experiments/**/*.mp4
+# trained drone models are copied here, see models/README.md
+models/*
+!models/README.md
