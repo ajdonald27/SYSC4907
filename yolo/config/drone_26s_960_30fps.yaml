@@ -1,0 +1,10 @@
+# Drone detector yolo26s at imgsz 960, TensorRT FP16, 30 fps (based on
+# trt_30fps.yaml). Build the engine first (see models/README.md).
+stream:
+  fps: 30
+model:
+  weights: models/yolo26s_960.engine
+  imgsz: 960
+  conf: 0.7
+experiment:
+  label: drone-26s-960

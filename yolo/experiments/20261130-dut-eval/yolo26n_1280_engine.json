@@ -1,0 +1,18 @@
+{
+  "weights": "models/yolo26n_1280.engine",
+  "imgsz": 1280,
+  "batch": 1,
+  "requested": {},
+  "map50_95": 66.13,
+  "map50": 95.1,
+  "precision": 97.58,
+  "recall": 92.44,
+  "speed_ms": {
+    "preprocess": 8.39,
+    "inference": 26.02,
+    "loss": 0.05,
+    "postprocess": 5.35
+  },
+  "wall_s": 178.7,
+  "images_with_drone": 2600
+}
