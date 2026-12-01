@@ -6,8 +6,11 @@ another machine can open:
 
     rtsp://<jetson-ip>:8554/detections
 
-Pretrained COCO weights are used to prove the pipeline. That is not evidence of
-drone detection performance; see [docs/milestone_report.md](docs/milestone_report.md).
+The default configuration uses pretrained COCO weights, which have no drone
+class. Two trained drone detectors also run at 30 fps, but they have not been
+tested on a real drone with our camera. See
+[docs/hardware_limits.md](docs/hardware_limits.md) and
+[models/README.md](models/README.md).
 
 | Document | Contents |
 |----------|----------|
@@ -16,7 +19,9 @@ drone detection performance; see [docs/milestone_report.md](docs/milestone_repor
 | [docs/test_procedure.md](docs/test_procedure.md) | Test steps and pass/fail/not-run results with evidence |
 | [docs/engineering_log.md](docs/engineering_log.md) | Dated log of commands, errors, fixes and retests |
 | [docs/milestone_report.md](docs/milestone_report.md) | What was demonstrated and what is still limited |
-| [docs/hardware_limits.md](docs/hardware_limits.md) | How fast and how accurate each model is on the Jetson, and the recommended setting |
+| [docs/hardware_limits.md](docs/hardware_limits.md) | How fast and how accurate each model is on the Jetson, including the drone detectors, and the recommended settings |
+| [models/README.md](models/README.md) | Trained drone detectors: checksums, building engines, and results |
+| [Training study](../vision/docs/training_study.md) | How the drone detectors were trained and chosen |
 
 ## Setup (Jetson, JetPack 6 / L4T 36.4)
 
@@ -63,6 +68,7 @@ All commands are run from `yolo/`.
 .venv/bin/python -m yolo_stream --source test        # test pattern, no camera
 .venv/bin/python -m yolo_stream --weights /path/to/drone.pt
 .venv/bin/python -m yolo_stream --config my.yaml
+.venv/bin/python -m yolo_stream --config config/drone_26n_1280_30fps.yaml   # drone detector; build the engine first
 .venv/bin/python -m yolo_stream --print-pipelines    # show the GStreamer pipelines
 ```
 
@@ -84,7 +90,10 @@ Stop with Ctrl-C. Avoid `kill -9`: it leaves the camera session open and
 ## Configuration
 
 [config/default.yaml](config/default.yaml) lists every key with its default.
-Unknown keys and out-of-range values are rejected at start-up. The main ones:
+Unknown keys and out-of-range values are rejected at start-up. A config passed
+with `--config` does not build on another file: any key it leaves out takes the
+default below. For example, `stream.fps` is 15 unless the config sets it. The
+main keys:
 
 | Key | Default | Meaning |
 |-----|---------|---------|

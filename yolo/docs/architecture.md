@@ -51,13 +51,20 @@ Cost: a little more code than OpenCV's one-liner.
 **Scale to 720p in `nvvidconv` before frames reach Python.** The sensor runs at
 1080p but the detector and the stream both receive 720p. This moves scaling to
 hardware and makes each frame copy 2.8 MB instead of 6.2 MB. The model resizes to
-`imgsz` 640 anyway, so it loses nothing at the default setting. Cost: a later
+`imgsz` 640 anyway, so it loses nothing at the default setting. The
+`yolo26n_1280` drone detector uses the full 1280-pixel width of the frame. Cost: a later
 configuration with `imgsz` above 1280 would not see extra detail; small-drone
 work may want full-resolution tiles, which needs a pipeline change.
 
 **Single-slot latest-frame buffer plus `appsink drop=true`.** A slow model lowers
 the frame rate instead of increasing latency or memory. Cost: frames are skipped;
 at 30 fps in and 15 fps out about half are dropped by design. Drops are counted.
+
+**The default is 15 fps; the drone configs use 30 fps.** The diagram and the
+costs below describe the default configuration. The drone configs process every
+camera frame, apart from the few that are dropped, and leave 1.5 to 3.1 ms per
+frame on average. See
+[hardware_limits.md](hardware_limits.md#result-3-trained-drone-detectors).
 
 **The processing loop is paced to the stream rate.** Each tick takes the newest
 frame, so the encoder gets evenly spaced frames and the GPU is not run at 30 fps
@@ -81,8 +88,8 @@ and samples do not depend on someone watching.
 
 **Ultralytics for inference, model chosen by path.** The same code path loads
 `yolo26n.pt`, custom drone weights, or an exported TensorRT `.engine`. Cost: the
-PyTorch runtime is heavy; TensorRT export is the expected route to lower
-inference time and is documented but optional.
+PyTorch runtime is heavy. TensorRT engines are optional for the default model;
+the drone configs use them.
 
 **Virtual environment with `--system-site-packages`.** The JetPack-provided
 `gi`, `tensorrt` and CUDA libraries stay untouched and visible; PyTorch,

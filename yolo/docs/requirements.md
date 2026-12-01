@@ -47,5 +47,10 @@ not been reviewed by the team or supervisor and should be treated as proposals.
 | P6 | After SIGINT the process exits within 5 s with code 0 and the camera can be reopened immediately. | timed shutdown followed by a new capture |
 | P7 | Glass-to-glass latency in VLC ≤ 1.5 s with `--network-caching=200`. | stopwatch in view of the camera, photographed with the VLC window |
 
-Frames dropped at the capture buffer are reported but have no pass/fail target:
+These targets were written for the 15 fps stream, with P3 set for `imgsz` 640.
+The drone detectors run at 30 fps and have no agreed targets yet. Their measured
+results are in
+[hardware_limits.md](hardware_limits.md#result-3-trained-drone-detectors).
+
+At 15 fps, frames dropped at the capture buffer are reported but have no pass/fail target:
 capturing at 30 fps and streaming at 15 fps drops about half of them by design.

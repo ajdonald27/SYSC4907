@@ -455,3 +455,91 @@ Files: `20261124-coco-eval/coco_val_{960,1280}_25W_person_car.json`,
   is 1280x720 or 1920x1080, where a larger input keeps real detail instead of
   enlarging. That question needs footage from the camera with the target at
   range; it is still open.
+
+## 2026-11-30
+
+### 14:00 to 15:40 - Drone engines built and validated
+
+Start time is approximate. Branch `yolo-drone-rtsp`. The SHA-256 of all three
+`.pt` files matched `models/README.md`, and `datasets/dut` had 2600 images and
+2600 labels. `check_env.sh` run with the system Python listed `torch` and
+`ultralytics` as missing. With `PYTHON=.venv/bin/python` the only missing item
+was `nvv4l2h264enc`, as expected on this board.
+
+Both engines were exported one after the other with
+`format=engine quantize=16 device=0`: `yolo26n_1280` at imgsz 1280 (863.6 s) and
+`yolo26s_960` at imgsz 960 (865.6 s).
+
+Each engine was validated on the 2600 DUT validation images with batch 1
+(`20261130-dut-eval/`):
+
+| Engine | mAP50-95 | Server | mAP50 | Precision / recall at best F1 |
+|--------|----------|--------|-------|-------------------------------|
+| yolo26n_1280 | 66.13 | 67.0 | 95.1 | 97.6 / 92.4 % |
+| yolo26s_960 | 66.47 | 67.2 | 95.5 | 98.1 / 92.9 % |
+
+- Both are less than 1 point below the server, so the `.pt` files were not
+  validated and the cause of the drop is not known.
+- The `yolo26n_1280` run logged one `NMS time limit` warning. The
+  Ultralytics code saves each image's detections before it checks the time, so
+  with batch 1 no detections were lost.
+
+### 15:41 to 16:11 - 70-second trials and a stopped run at threshold 0.3
+
+New configs: `config/drone_26n_1280_30fps.yaml` and
+`config/drone_26s_960_30fps.yaml`. They set `stream.fps: 30` because a config
+file does not build on another one and the default is 15.
+
+| Run | Average fps | Inference mean / p95 | Dropped | Frames with a detection |
+|-----|-------------|----------------------|---------|-------------------------|
+| yolo26n_1280, 70 s | 29.87 | 29.0 / 31.7 ms | 10 of 2101 | 68 of 2091 (3.3 %) |
+| yolo26s_960, 70 s | 29.40 | 31.4 / 35.1 ms | 43 of 2102 | 437 of 2059 (21.2 %) |
+| yolo26n_1280, stopped after 1546 s | 29.98 | 28.9 / 30.0 ms | 40 of 46402 | 341 of 46362 (0.74 %) |
+
+- The scene was still: a wall, a door frame and a radiator. We assume there was
+  no drone in view. Two saved frames from the `yolo26s_960` trial show a box on
+  the shiny top edge of the radiator, with scores of 0.40 and 0.51. The cause of
+  the other detections is not known.
+- Andrew asked for a threshold of 0.7 and a restart, so the first long run was
+  stopped with SIGINT (exit code 0). Its viewer was stopped early, so its
+  `viewer.json` is empty. Both configs were changed from 0.3 to 0.7. The
+  70-second trials were not repeated.
+
+### 16:14 to 17:19 - 30-minute runs at threshold 0.7
+
+`scripts/test_sustained.sh 1830` was run once per config, with a 3-minute pause
+before each run, in 25W mode. The viewer watched for 1805 s.
+
+| Measure | yolo26n_1280 | yolo26s_960 |
+|---------|--------------|-------------|
+| Average fps / lowest 5-second reading | 30.00 / 29.49 | 29.98 / 29.17 |
+| Inference mean / p95 / max | 28.7 / 29.8 / 49.7 ms | 30.4 / 31.3 / 59.3 ms |
+| Processing per frame, mean | 30.2 ms | 31.9 ms |
+| Dropped at the buffer | 23 of 54915 | 51 of 54914 |
+| Temperature, start / peak | 47.3 / 57.8 C | 47.7 / 57.8 C |
+| Power, mean / peak | 11.0 / 11.5 W | 11.1 / 11.5 W |
+| Peak memory, whole system | 3362 MB | 3383 MB |
+| Frames with a detection | 0 of 54892 | 1 of 54863 |
+
+- Inference did not slow down as the board warmed up. Average system memory use
+  rose by about 100 MB between the first and last 5 minutes of both runs; the
+  cause is not known.
+- It is not known why `yolo26s_960` did better than in its 70-second trial.
+- `yolo26n_960` was not tested, because both candidates held 30 fps.
+- Folders: `20261130-161450_drone-26n-1280-conf07-30min_detect` and
+  `20261130-164831_drone-26s-960-conf07-30min_detect`.
+
+Decision: use `yolo26n_1280` with a threshold of 0.7 for now. Andrew was
+satisfied with these tests, so no further speed tests were run. The automated
+tests were run again and passed (40 of 40).
+
+Not tested: a real drone, people or movement in view, other rooms, radar and
+fusion running, rates above 30 fps, and `MAXN_SUPER` mode.
+
+### Next actions
+
+1. Record and label footage with and without a drone at 5 to 15 m, then choose
+   the model and threshold (T12).
+2. Finish T4, T8 and T9.
+3. Agree performance targets for 30 fps and have all targets reviewed.
+4. Repeat the 30-minute run with radar and fusion running.

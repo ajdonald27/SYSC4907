@@ -4,15 +4,17 @@ Status values: **PASS**, **FAIL**, **NOT RUN**, or **PARTIAL** (explained in the
 row). Performance targets P1–P7 are the *proposed* targets in
 [requirements.md](requirements.md); they have not been approved.
 
-Test date: 2026-11-23. Hardware: Jetson Orin Nano Super, IMX477 on CAM1.
+Test date: 2026-11-23 for T1 to T7b, 2026-11-24 for T8, and 2026-11-30 for T10
+and T11. T1 was also repeated on 2026-11-30 (40/40). Hardware: Jetson Orin Nano Super, IMX477 on CAM1.
 Software: see `versions.json` in each experiment folder (L4T R36.4.7,
-torch 2.10.0, ultralytics 8.4.218, GStreamer 1.20.3). Model: pretrained
-`yolo26n.pt`, SHA-256 `9b09cc8b…8ad4fef` (`model.json`).
+torch 2.10.0, ultralytics 8.4.218, GStreamer 1.20.3). Model for T3 to
+T7a: pretrained `yolo26n.pt`, SHA-256 `9b09cc8b…8ad4fef` (`model.json`). T10 and
+T11 use the trained drone engines.
 
 All commands are run from `yolo/`. "Viewer" in tests T3–T7 means a GStreamer
 RTSP client **on the Jetson itself** (`scripts/rtsp_probe.py` decodes H.264 and
-counts frames; `scripts/record_stream.sh` records without re-encoding). Only T8
-involves the Mac.
+counts frames; `scripts/record_stream.sh` records without re-encoding). T10 and T11 also
+used these scripts. Only T8 and T9 involve the Mac.
 
 ## Summary
 
@@ -29,7 +31,9 @@ involves the Mac.
 | T7b | Inference time with TensorRT FP16 engine (P3), two-minute run | PASS (mean 20.4 ms, p95 24.0 ms) | [metrics.json](../experiments/20261123-234154_trt-fp16_detect/metrics.json) |
 | T8 | Playback in VLC on the Mac | PARTIAL: plays through an SSH tunnel; direct connection FAILS | [run.log](../experiments/20261124-001443_mac-vlc_detect/run.log), see T8 |
 | T9 | Glass-to-glass latency in VLC (P7) | NOT RUN | needs the Mac |
-| T10 | Custom drone weights | NOT RUN | no drone weights exist yet |
+| T10 | Custom drone weights load and run | PASS, as TensorRT engines | [26n model.json](../experiments/20261130-161450_drone-26n-1280-conf07-30min_detect/model.json), [26s model.json](../experiments/20261130-164831_drone-26s-960-conf07-30min_detect/model.json) |
+| T11 | Drone engines: DUT accuracy and 30 minutes at 30 fps | PASS for accuracy; both ran for 30 minutes at about 30 fps | [hardware_limits.md](hardware_limits.md#result-3-trained-drone-detectors) |
+| T12 | Detection of a real drone at 5 to 15 m | NOT RUN | needs a drone and labelled footage from our camera |
 
 ## T1 - Automated test suite
 
@@ -196,11 +200,53 @@ VLC window and the stopwatch are both visible, and take a photo. Latency is the
 difference between the two readings. Repeat five times. Proposed target P7:
 ≤ 1.5 s with `--network-caching=200`.
 
-## T10 - Custom drone weights - NOT RUN
+## T10 - Custom drone weights
+
+Build the engines first; see [models/README.md](../models/README.md).
 
 ```bash
-.venv/bin/python -m yolo_stream --weights /path/to/drone.pt --label drone-weights
+.venv/bin/python -m yolo_stream --config config/drone_26n_1280_30fps.yaml --duration 70 --label drone-weights
+.venv/bin/python -m yolo_stream --config config/drone_26s_960_30fps.yaml --duration 70 --label drone-weights
 ```
 
 Pass criteria: `model.json` shows the drone model's class names and SHA-256, and
-the run starts. Loading is covered in the unit tests only with a stand-in model.
+the run starts.
+
+Result (2026-11-30): **PASS** for both engines, checked in the T11 runs. Each
+`model.json` shows one class, `UAV`, and the SHA-256 of the engine file. The
+exact commands above were not run. The `.pt` files were used only to build the
+engines, not to run the pipeline. This shows that the models load and run, not
+that they detect a real drone.
+
+## T11 - Drone engines: accuracy and 30 minutes at 30 fps
+
+The commands are in
+[hardware_limits.md](hardware_limits.md#how-to-repeat-the-measurements).
+
+Accuracy pass criterion: DUT validation mAP50-95 no more than 1 point below the
+training server. There was no numeric pass limit for the frame rate. The aim was
+to hold 30 fps for 30 minutes with a viewer connected.
+
+| Measure | `yolo26n_1280` | `yolo26s_960` |
+|---------|----------------|---------------|
+| mAP50-95, engine / server | 66.13 / 67.0 | 66.47 / 67.2 |
+| Average frame rate | 30.00 fps | 29.98 fps |
+| Lowest 5-second reading | 29.49 fps | 29.17 fps |
+| Frames dropped at the buffer | 23 of 54915 | 51 of 54914 |
+| Refused pushes, exit code | 0, 0 | 0, 0 |
+| Frames with a detection (threshold 0.7, assuming no drone in view) | 0 of 54892 | 1 of 54863 |
+
+Result (2026-11-30): **PASS** for accuracy. Both engines ran for 30 minutes at
+about 30 fps. `yolo26s_960` is less certain: its earlier 70-second trial at a
+threshold of 0.3 averaged 29.4 fps.
+
+Limits of this test: one still scene, a viewer on the Jetson itself, and no radar
+or fusion running. The proposed targets P1 to P7 were written for the 15 fps
+stream, with P3 set for `imgsz` 640, and were not used here.
+
+## T12 - Detection of a real drone - NOT RUN
+
+Record and label footage from our camera with and without a drone at 5 to 15 m,
+including people walking. Run both drone models on the same frames at several
+thresholds. Compare how many drones each finds and how many false alarms it
+gives, then choose the model and threshold. Pass criteria have not been agreed.

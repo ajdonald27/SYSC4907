@@ -2,7 +2,7 @@
 
 COCO models measured on 2026-11-24 (Results 1 and 2), trained drone detectors
 on 2026-11-30 (Result 3). This document stands on its own; the step-by-step
-record of the 2026-11-24 work is in [engineering_log.md](engineering_log.md).
+record is in [engineering_log.md](engineering_log.md).
 
 ## Questions and short answers
 

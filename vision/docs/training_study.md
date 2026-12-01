@@ -10,7 +10,7 @@ Run from 2026-11-28 to 2026-11-30. This document stands on its own.
 | Does a larger input image help? | Yes, more than anything else tested. Going from 640 to 960 added 5.6 to 8.4 points, and 960 to 1280 added 1.5 to 2.4. |
 | Which model size? | Small (s) beat nano (n) at every input size. Medium (m) added little over small for YOLO26, and nothing for YOLO11 at 960 and 1280. |
 | How many epochs? | 100. Doubling to 200 added only 0.4 to 1.2 points and doubled the training time. |
-| What do we try on the Jetson? | YOLO26n at 1280 and YOLO26s at 960. See [Recommendation](#recommendation). |
+| What did we try on the Jetson? | YOLO26n at 1280 and YOLO26s at 960. Both held 30 fps for 30 minutes. YOLO26n at 1280 is the choice for now. See [Recommendation](#recommendation). |
 
 Points are mAP50-95 shown as a percentage, so 58.9 to 62.1 is 3.2 points.
 
@@ -138,17 +138,35 @@ at 1280 are tied.
 
 ## Speed on the Jetson
 
-Nothing in this study ran on the Jetson. The detector-only figures below were
+The training and the scores above were done on the training server. The two
+candidates were then tested on the Jetson on 2026-11-30 as TensorRT FP16
+engines in 25W mode, with 30 fps requested, a threshold of 0.7 and a viewer
+connected for 1805 of the 1830 seconds. Full results are in
+[hardware_limits.md](../../yolo/docs/hardware_limits.md#result-3-trained-drone-detectors).
+
+| Model | Input | Engine mAP | Server mAP (same weights) | Average frame rate | Mean processing per frame |
+|-------|-------|------------|---------------------------|--------------------|---------------------------|
+| YOLO26n | 1280 | 66.1 | 67.0 | 30.00 fps | 30.2 ms |
+| YOLO26s | 960 | 66.5 | 67.2 | 29.98 fps | 31.9 ms |
+
+In a 70-second trial at a threshold of 0.3, YOLO26s at 960 averaged only 29.4 fps
+and dropped 43 of 2102 frames. The reason is not known.
+
+### Estimates made before the Jetson runs
+
+The detector-only figures below were
 measured earlier with the COCO models
 ([hardware_limits.md](../../yolo/docs/hardware_limits.md): TensorRT FP16, 25W
 mode). The full-pipeline column is an **estimate**: it adds the 5 ms per frame
 that camera, drawing and encoding cost at input size 640.
 The mAP column uses the mean over seeds where stage D has run.
 
-**The estimates were too high.** Early trials with the drone models on the Jetson,
-not yet written up, gave close to 30 fps for YOLO26n at 1280, and an average of
-29.4 fps with dropped frames for YOLO26s at 960. Use measured figures once they
-are recorded.
+**The estimates have not been confirmed.** The Jetson runs were limited to 30 fps,
+so they do not show the highest rate either model can reach. Their mean
+processing times (30.2 and 31.9 ms) correspond to about 33 and 31 fps, below the
+estimates of 37 and 34 fps. The Jetson may run faster when more than 30 fps is
+requested, as it did with the COCO YOLO26s, but this was not tested. Use the
+measured figures above for planning.
 
 | Model | Input | mAP | Detector only, measured | Full pipeline, estimated |
 |-------|-------|-----|-------------------------|--------------------------|
@@ -163,29 +181,32 @@ YOLO11 has not been timed on the Jetson.
 
 ## Recommendation
 
-Try **YOLO26n at input size 1280** and **YOLO26s at input size 960** on the
-Jetson, and keep **YOLO26n at 960** as the fallback.
+Use **YOLO26n at input size 1280** for now. The study chose it and **YOLO26s at
+input size 960** to try on the Jetson, with **YOLO26n at 960** as the fallback.
+The fallback was not needed, because both candidates held 30 fps.
 
 - The first two are tied on accuracy and were the most accurate models expected
   to hold 30 fps.
-- In early Jetson trials YOLO26n at 1280 kept up better than YOLO26s at 960, but
-  with little or no time to spare for radar and fusion work.
+- In the 30-minute runs YOLO26n at 1280 had about 3.1 ms to spare per frame and
+  YOLO26s at 960 about 1.5 ms. Neither leaves much for radar and fusion work.
 - YOLO26s at 1280 is 1.6 to 1.8 points better but is not expected to hold 30 fps.
 
-This is a choice of what to measure next, not a final choice. The weights are
-listed in [yolo/models/README.md](../../yolo/models/README.md). Their confidence
-threshold needs choosing again: the 0.7 in the pipeline was set for the COCO
-model.
+This is not a final choice, because neither model has been tested on a real
+drone with our camera. The weights are
+listed in [yolo/models/README.md](../../yolo/models/README.md). The Jetson configs
+use a threshold of 0.7 for now. It nearly removed detections in one still scene,
+but it has not been tested on a real drone.
 
 ## What is still unknown
 
 | Open question | Why it matters | What is needed |
 |---------------|----------------|----------------|
 | Accuracy with our camera, room and drone | DUT ranks the models but does not predict performance on our scene | Recorded and labelled footage, including scenes with no drone |
-| False alarms on people and other non-drones indoors | Early Jetson trials showed many false detections. Almost every DUT validation image contains a drone, so the false-alarm figures here say little about empty rooms | Raw footage of drone-free scenes, used for testing and as training background images |
-| Full-pipeline speed at 960 and 1280 | Only early trials exist, and they fell short of the estimates | Recorded runs of 30 minutes or more on the Jetson |
+| False alarms on people and other non-drones indoors | At a threshold of 0.3, YOLO26s at 960 had a detection in 21.2 % of frames in a 70-second Jetson trial, and YOLO26n at 1280 in 3.3 %, assuming no drone was in view. At 0.7, the 30-minute runs had 1 frame and 0 frames with a detection, but in one still scene only. Every DUT validation image contains a drone, so the false-alarm figures here say little about empty rooms | Raw footage of drone-free scenes, used for testing and as training background images |
+| Highest full-pipeline speed at 960 and 1280 | The 30-minute runs were limited to 30 fps | Runs on the Jetson with 60 fps requested |
+| Speed with radar and fusion running | The candidates leave only 1.5 to 3.1 ms per frame | Repeat the 30-minute run with the full system |
 | Speed in `MAXN_SUPER` power mode | It might bring YOLO26s at 1280 within reach | Repeat the speed runs |
-| Accuracy of the TensorRT engines | Conversion could change the scores | Evaluate each engine on the validation images |
+| Cause of the engines' lower scores | Both candidates scored 0.7 to 0.9 points below the server, inside the 1-point limit | Validate the `.pt` files on the Jetson with square and rectangular padding |
 | Performance on DUT test images | Validation was used to choose, so its scores are slightly optimistic | One test run of the final model |
 | Seed variation for YOLO11 | The 11 against 26 comparison uses one seed per setup | Stage A, or repeats of YOLO11 candidates |
 
@@ -219,5 +240,6 @@ a time. Training took 0.6 to 5 hours per run on this card.
 | Result | Location |
 |--------|----------|
 | One row per finished run | [summary.csv](../results/study/summary.csv) |
+| Jetson runs of the two candidates | [hardware_limits.md](../../yolo/docs/hardware_limits.md#where-the-raw-results-are) |
 | Settings, curves, logs and weights of each run | `runs/study/` on the training server only; not in Git and not backed up |
 | Scripts | [study.py](../study/study.py), [train.sh](../study/train.sh), [dataset_stats.py](../study/dataset_stats.py) |

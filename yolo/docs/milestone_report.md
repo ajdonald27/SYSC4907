@@ -1,6 +1,25 @@
 # Milestone report: camera → YOLO26 → RTSP
 
-Date: 2026-11-23. Branch `yolo-rtsp-milestone`.
+Date: 2026-11-23. Branch `yolo-rtsp-milestone`. The sections below describe the
+project at this milestone. Later results are in the update that follows.
+
+## Update: 2026-11-30
+
+Work after this milestone, on branch `yolo-drone-rtsp`:
+
+| Item at the milestone | Now |
+|-----------------------|-----|
+| No drone weights | Three detectors were trained on DUT Anti-UAV ([training study](../../vision/docs/training_study.md)). Two of them were tested on the Jetson. |
+| TensorRT engine tested for two minutes only | Both drone engines ran for 30 minutes at about 30 fps, and their temperature levelled off at about 57 C. A five-minute run with the COCO YOLO26n engine was not done. |
+| Engine accuracy not compared with PyTorch | Both drone engines scored less than 1 point below the training server on the DUT validation images. The `.pt` files were not validated on the Jetson. |
+| Default model | Unchanged: COCO YOLO26n `.pt` at 15 fps. The drone engines have their own configs. |
+
+The drone model for now is `yolo26n_1280`, with a temporary threshold of 0.7. See
+[hardware_limits.md](hardware_limits.md#result-3-trained-drone-detectors).
+
+Still open: testing with a real drone (T12), the known-object test (T4), the
+rest of the Mac viewing test (T8), latency (T9), approval of the proposed
+targets, and speed with radar and fusion running.
 
 ## Outcome
 
