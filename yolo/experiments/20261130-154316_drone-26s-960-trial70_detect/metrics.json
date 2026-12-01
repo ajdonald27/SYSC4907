@@ -1,0 +1,70 @@
+{
+  "elapsed_s": 70.03,
+  "frames_captured": 2102,
+  "frames_processed": 2059,
+  "frames_dropped_at_buffer": 43,
+  "frames_pushed_to_rtsp": 1321,
+  "frames_push_failed": 0,
+  "frames_without_viewer": 738,
+  "capture_fps": 30.02,
+  "processed_fps": 29.4,
+  "detections_total": 437,
+  "frames_with_detections": 437,
+  "timing": {
+    "inference": {
+      "count": 2059,
+      "mean_ms": 31.365,
+      "p50_ms": 30.646,
+      "p95_ms": 35.098,
+      "max_ms": 57.56
+    },
+    "overlay": {
+      "count": 2059,
+      "mean_ms": 0.537,
+      "p50_ms": 0.513,
+      "p95_ms": 0.734,
+      "max_ms": 6.289
+    },
+    "push": {
+      "count": 2059,
+      "mean_ms": 0.685,
+      "p50_ms": 0.933,
+      "p95_ms": 1.262,
+      "max_ms": 4.216
+    },
+    "total": {
+      "count": 2059,
+      "mean_ms": 32.587,
+      "p50_ms": 32.052,
+      "p95_ms": 36.717,
+      "max_ms": 61.544
+    },
+    "frame_wait": {
+      "count": 2059,
+      "mean_ms": 0.03,
+      "p50_ms": 0.018,
+      "p95_ms": 0.025,
+      "max_ms": 3.536
+    },
+    "frame_age": {
+      "count": 2059,
+      "mean_ms": 49.091,
+      "p50_ms": 47.979,
+      "p95_ms": 63.498,
+      "max_ms": 90.661
+    },
+    "loop_interval": {
+      "count": 2058,
+      "mean_ms": 33.997,
+      "p50_ms": 33.456,
+      "p95_ms": 38.003,
+      "max_ms": 62.228
+    }
+  },
+  "exit_reason": "duration reached",
+  "exit_code": 0,
+  "mode": "detect",
+  "rtsp_clients_connected": 2,
+  "rtsp_clients_closed": 2,
+  "rtsp_sessions_started": 1
+}

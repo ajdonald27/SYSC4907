@@ -1,0 +1,7 @@
+# local to the training machine
+.venv/
+data/
+runs/
+weights/
+data.yaml
+__pycache__/
