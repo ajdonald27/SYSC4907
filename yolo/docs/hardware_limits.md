@@ -69,7 +69,7 @@ Two cautions about these runs:
 
 - The room was nearly dark and the scene (a desk) contained nothing the model
   detects. The cost of drawing many boxes was therefore not exercised.
-  [Sample frame](../experiments/20261124-095518_limits-s-30fps_detect/samples/frame_002_t0012.1s.jpg).
+  The sample frame is not in Git.
 - 70 seconds is too short to show whether the board slows down once it is
   fully warm.
 

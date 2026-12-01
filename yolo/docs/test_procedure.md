@@ -20,7 +20,7 @@ involves the Mac.
 |---|------|--------|----------|
 | T1 | Automated test suite | PASS (40/40) | console output; rerun with the command below |
 | T2 | Camera capture (raw mode) | PASS | [raw run](../experiments/20261123-234529_camera-raw_raw/) |
-| T3 | Detection pipeline runs and overlays are drawn | PASS | [sample frame](../experiments/20261123-231308_detect-first_detect/samples/frame_004_t0032.1s.jpg), [clip](../experiments/20261123-231308_detect-first_detect/stream_sample.mp4) |
+| T3 | Detection pipeline runs and overlays are drawn | PASS | [run folder](../experiments/20261123-231308_detect-first_detect/) (image and clip not in Git) |
 | T4 | Detections are correct on a known object | NOT RUN | needs a person or other COCO object in view |
 | T5 | Viewer reconnect (P5) | PASS | [reconnect_shutdown.txt](../experiments/20261123-232114_reconnect-shutdown_detect/reconnect_shutdown.txt) |
 | T6 | Clean shutdown and camera reuse (P6) | PASS | same file |
@@ -162,7 +162,7 @@ Not yet done for this test: a screenshot of the VLC window, the 60 s
 no-freeze check, and a close-and-reopen from the Mac. Viewing showed the
 picture was upside down; `camera.flip_method` was changed from 2 to 0 and the
 next sample frames are upright
-([frame](../experiments/20261124-001754_mac-vlc_detect/samples/frame_002_t0012.1s.jpg)).
+(`20261124-001754_mac-vlc_detect`, image not in Git).
 
 Original procedure:
 

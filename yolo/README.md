@@ -115,7 +115,7 @@ device-specific) and point `model.weights` at the result:
 ## Experiment folders
 
 Each run creates `experiments/<timestamp>_<label>_<mode>/`. Images and video are
-git-ignored; only the few that a document cites are committed.
+git-ignored and never committed.
 
 | File | Contents |
 |------|----------|
